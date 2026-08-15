@@ -1,27 +1,62 @@
 import React from 'react';
+import { View, StyleSheet, Platform } from 'react-native';
 import { Tabs } from 'expo-router';
-import { FontAwesome } from '@expo/vector-icons'; // We use this for icons
+import { BlurView } from 'expo-blur';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 
 export default function TabLayout() {
   return (
-    <Tabs screenOptions={{ 
-      tabBarActiveTintColor: '#22c55e', // Green when selected
-      tabBarInactiveTintColor: 'gray',
-      headerShown: false, // Hides the top bar (we will make our own)
-    }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarShowLabel: false, // No text, just icons
+        tabBarActiveTintColor: '#000000', 
+        tabBarInactiveTintColor: 'rgba(0,0,0,0.5)',
+        
+        // 🔮 The Glass Effect Configuration
+        tabBarStyle: {
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 85, // Taller for modern look
+          elevation: 0,
+          borderTopWidth: 0,
+          backgroundColor: 'transparent', // Critical for Blur
+        },
+        tabBarBackground: () => (
+          <BlurView tint="light" intensity={80} style={StyleSheet.absoluteFill} />
+        ),
+      }}
+    >
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <FontAwesome name="home" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <FontAwesome5 name="newspaper" size={24} color={color} />,
         }}
+        listeners={{ tabPress: () => Haptics.selectionAsync() }}
       />
       <Tabs.Screen
-        name="explore"
+        name="weather"
         options={{
-          title: 'Market',
-          tabBarIcon: ({ color }) => <FontAwesome name="shopping-basket" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="partly-sunny" size={28} color={color} />,
         }}
+        listeners={{ tabPress: () => Haptics.selectionAsync() }}
+      />
+      <Tabs.Screen
+        name="mandi"
+        options={{
+          tabBarIcon: ({ color }) => <FontAwesome5 name="rupee-sign" size={24} color={color} />,
+        }}
+        listeners={{ tabPress: () => Haptics.selectionAsync() }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarIcon: ({ color }) => <FontAwesome5 name="user" size={24} color={color} />,
+        }}
+        listeners={{ tabPress: () => Haptics.selectionAsync() }}
       />
     </Tabs>
   );

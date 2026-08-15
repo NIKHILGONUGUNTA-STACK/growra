@@ -1,7 +1,8 @@
+import { makeRedirectUri } from 'expo-auth-session';
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useAuth } from '../context/auth';
+import { useAuth } from '../context/auth';   
 import { FontAwesome5, FontAwesome } from '@expo/vector-icons';
 import axios from 'axios';
 import * as WebBrowser from 'expo-web-browser';
@@ -20,13 +21,23 @@ export default function LoginScreen() {
 
   const API_URL = "http://10.193.254.37:5000/api/auth"; 
 
-  // --- 1. GOOGLE SETUP ---
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    // PASTE YOUR CLIENT ID HERE!
-    clientId: "143309771524-nnuqdu95ahbq2vhdmi8r67l49jne4s42.apps.googleusercontent.com", 
+ const redirectUri = makeRedirectUri({
+    scheme: 'growra'
   });
 
-  // --- 2. LISTEN FOR SUCCESS ---
+  console.log("---------------");
+  console.log("👉 THIS IS YOUR REDIRECT LINK:");
+  console.log(redirectUri);
+  console.log("---------------");
+  // --------------------------------------------------
+
+  // --- 1. GOOGLE SETUP ---
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: "143309771524-nnuqdu95ahbq2vhdmi8r67l49jne4s42.apps.googleusercontent.com", 
+    redirectUri: redirectUri // <--- ADD THIS LINE
+  });
+
+  // --- 2. LISTEN FOR SUCCESS ---r
   useEffect(() => {
     if (response?.type === 'success') {
       const { authentication } = response;
@@ -34,6 +45,8 @@ export default function LoginScreen() {
     }
   }, [response]);
 
+
+  
   // --- 3. GET USER & SEND TO BACKEND ---
   const fetchGoogleUser = async (token: any) => {
     setLoading(true);
@@ -58,7 +71,7 @@ export default function LoginScreen() {
     } finally {
       setLoading(false);
     }
-  };
+  }; 
 
   const handleLogin = async () => {
     if(!email || !password) return Alert.alert("Missing Input", "Please enter email and password");
@@ -72,6 +85,8 @@ export default function LoginScreen() {
       Alert.alert("Login Failed", error.response?.data?.error || "Server Error");
     }
   };
+      
+        
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
@@ -140,7 +155,7 @@ export default function LoginScreen() {
     </KeyboardAvoidingView>
   );
 }
-
+ 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { flexGrow: 1, padding: 25, justifyContent: 'center' },
